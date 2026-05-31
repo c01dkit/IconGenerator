@@ -13,7 +13,7 @@
     <div class="container">
         <header class="header">
             <h1><i class="fas fa-layer-group"></i> Font Awesome 多图层 SVG 图标生成器</h1>
-            <p class="header-sub">自由叠加多个图标，每个图层独立编辑 · 支持旋转与水平/垂直翻转</p>
+            <!-- <p class="header-sub">自由叠加多个图标，每个图层独立编辑 · 支持旋转与水平/垂直翻转</p> -->
         </header>
 
         <!-- 全局工具栏：撤销 / 重做 -->
@@ -47,10 +47,20 @@
                         <span id="searchCount">加载中...</span>
                     </div>
                     <div class="category-select-row">
-                        <label for="categorySelect"><i class="fas fa-tags"></i> 分类:</label>
-                        <select id="categorySelect">
-                            <option value="all">分类加载中…</option>
-                        </select>
+                        <label><i class="fas fa-tags"></i> 分类:</label>
+                        <div class="custom-select" id="categoryDropdown">
+                            <button type="button" class="cs-trigger" id="categoryTrigger" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="cs-label" id="categoryLabel">分类加载中…</span>
+                                <i class="fas fa-chevron-down cs-arrow"></i>
+                            </button>
+                            <div class="cs-panel" id="categoryPanel" role="listbox" hidden>
+                                <div class="cs-search">
+                                    <i class="fas fa-magnifying-glass"></i>
+                                    <input type="text" id="categorySearch" placeholder="搜索分类…" autocomplete="off">
+                                </div>
+                                <div class="cs-options" id="categoryOptions"></div>
+                            </div>
+                        </div>
                     </div>
                     <p class="left-hint"><i class="fas fa-circle-info"></i> 点击图标 = 应用到当前选中的图层</p>
                 </div>
@@ -93,15 +103,48 @@
                     <div class="config-group">
                         <h4><i class="fas fa-paint-brush"></i> 颜色</h4>
                         <div class="config-row">
-                            <label for="iconColor">图标颜色:</label>
+                            <label for="iconColor">自由取色:</label>
                             <div class="color-picker">
                                 <input type="color" id="iconColor" value="#ffffff">
                                 <span id="iconColorValue">#ffffff</span>
                             </div>
                         </div>
+
+                        <!-- 中国传统色 快捷选取 -->
+                        <div class="cn-color-block">
+                            <div class="cn-color-head">
+                                <span class="cn-color-title"><i class="fas fa-fan"></i> 中国传统色</span>
+                                <div class="cn-color-tools">
+                                    <button type="button" id="cnRandomBtn" class="mini-btn" title="随机一个中国色"><i class="fas fa-dice"></i> 随机</button>
+                                    <button type="button" id="cnToggleBtn" class="mini-btn" title="展开/收起色卡"><i class="fas fa-swatchbook"></i> 选色</button>
+                                </div>
+                            </div>
+                            <div class="cn-color-panel" id="cnColorPanel" hidden>
+                                <div class="cn-search">
+                                    <i class="fas fa-magnifying-glass"></i>
+                                    <input type="text" id="cnColorSearch" placeholder="搜索：乳白 / 藤黄 / rubai / #ffd111 …" autocomplete="off">
+                                    <span class="cn-count" id="cnColorCount"></span>
+                                </div>
+                                <div class="cn-color-grid" id="cnColorGrid"></div>
+                            </div>
+                        </div>
+
+                        <!-- 配色方案生成（参考中国色调色板） -->
+                        <div class="palette-block">
+                            <div class="palette-head">
+                                <span class="cn-color-title"><i class="fas fa-palette"></i> 配色方案</span>
+                                <div class="palette-modes">
+                                    <button type="button" class="palette-mode-btn active" data-mode="mono">单色渐变</button>
+                                    <button type="button" class="palette-mode-btn" data-mode="middle">中间色法</button>
+                                    <button type="button" class="palette-mode-btn" data-mode="triad">三角配色</button>
+                                </div>
+                            </div>
+                            <div class="palette-swatches" id="paletteSwatches"></div>
+                            <p class="palette-hint">以「当前图标颜色」为基准生成 · 点击色块即可应用到当前图层</p>
+                        </div>
                     </div>
 
-                    <div class="config-group">
+                    <div class="config-group" id="iconSizeGroup">
                         <h4><i class="fas fa-up-down-left-right"></i> 尺寸与位置</h4>
                         <div class="config-row">
                             <label for="iconSize">大小:</label>
@@ -120,7 +163,7 @@
                         </div>
                     </div>
 
-                    <div class="config-group">
+                    <div class="config-group" id="iconTransformGroup">
                         <h4><i class="fas fa-rotate"></i> 旋转与翻转</h4>
                         <div class="config-row">
                             <label for="rotation">旋转角度:</label>
@@ -135,26 +178,25 @@
                             <button class="t-btn t-btn-reset" id="resetTransformBtn" title="重置旋转与翻转"><i class="fas fa-eraser"></i> 重置</button>
                         </div>
                     </div>
-                </div>
 
-                <!-- 画布设置（全局） -->
-                <div class="configuration-section">
-                    <h3><i class="fas fa-image"></i> 画布设置</h3>
-                    <div class="config-group">
+                    <!-- 画布设置（仅在选中「画布」图层时显示） -->
+                    <div class="config-group" id="canvasGroup" hidden>
+                        <h4><i class="fas fa-image"></i> 画布</h4>
                         <div class="config-row">
-                            <label for="bgType">背景形状:</label>
-                            <select id="bgType">
-                                <option value="none">无背景</option>
-                                <option value="circle" selected>圆形</option>
-                                <option value="square">方形</option>
-                                <option value="rounded">圆角方形</option>
-                            </select>
-                        </div>
-                        <div class="config-row">
-                            <label for="bgColor">背景颜色:</label>
-                            <div class="color-picker">
-                                <input type="color" id="bgColor" value="#4361ee">
-                                <span id="bgColorValue">#4361ee</span>
+                            <label>背景形状:</label>
+                            <div class="custom-select" id="bgTypeDropdown">
+                                <button type="button" class="cs-trigger" id="bgTypeTrigger" aria-haspopup="listbox" aria-expanded="false">
+                                    <span class="cs-label" id="bgTypeLabel">圆形</span>
+                                    <i class="fas fa-chevron-down cs-arrow"></i>
+                                </button>
+                                <div class="cs-panel" id="bgTypePanel" role="listbox" hidden>
+                                    <div class="cs-options" id="bgTypeOptions">
+                                        <button type="button" class="cs-option" data-value="none">无背景</button>
+                                        <button type="button" class="cs-option" data-value="circle">圆形</button>
+                                        <button type="button" class="cs-option" data-value="square">方形</button>
+                                        <button type="button" class="cs-option" data-value="rounded">圆角方形</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="config-row">
@@ -217,6 +259,9 @@
         <span id="toastMessage">代码已复制到剪贴板！</span>
     </div>
 
+    <!-- 数据：分类（window.FA_CATEGORIES）与中国传统色（window.ZHONGGUOSE_COLORS） -->
+    <script src="fa-categories.js"></script>
+    <script src="zhongguose.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
