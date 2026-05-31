@@ -4,7 +4,7 @@
 
 **在浏览器里自由叠加图标、调色、变形，一键导出 SVG 与网站 Favicon**
 
-[![在线体验](https://img.shields.io/badge/在线体验-c01dkit.com%2FIconGenerator-4361ee?style=for-the-badge)](https://c01dkit.com/IconGenerator)
+[![在线体验](https://img.shields.io/badge/在线体验-icon--generator.c01dkit.com-4361ee?style=for-the-badge)](https://icon-generator.c01dkit.com)
 [![Font Awesome](https://img.shields.io/badge/Font%20Awesome-7.0.1-538DD7?style=for-the-badge&logo=fontawesome&logoColor=white)](https://fontawesome.com/)
 [![纯静态](https://img.shields.io/badge/纯静态-无需后端-22c55e?style=for-the-badge)](#)
 
@@ -20,7 +20,7 @@
 
 一个**纯前端、零依赖、可离线使用**的图标生成工具。它把 [Font Awesome](https://fontawesome.com/) 数千枚矢量图标搬进浏览器，让你像在设计软件里一样**用多个图层叠加、变形、调色**，最终合成一张干净的 SVG —— 适合制作网站 Logo、应用图标、Favicon、社交头像等。
 
-> 👉 **在线使用：[https://c01dkit.com/IconGenerator](https://c01dkit.com/IconGenerator)**
+> 👉 **在线使用：[https://icon-generator.c01dkit.com](https://icon-generator.c01dkit.com)**
 
 整个应用就是几个静态文件，**直接双击 `index.html` 即可打开**，也可部署到任意静态托管（GitHub Pages / Vercel / Nginx…）。
 
@@ -98,10 +98,13 @@ python -m http.server 8000
 3. **Source** 选择 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)`，保存。
 4. 稍候即可通过 `https://<用户名>.github.io/IconGenerator/` 访问。
 
-**绑定自定义域名（如本项目的 [c01dkit.com/IconGenerator](https://c01dkit.com/IconGenerator)）：**
+**绑定自定义子域名（本项目即采用此方式，独占 [icon-generator.c01dkit.com](https://icon-generator.c01dkit.com)）：**
 
-- 若你已有用户主页站点 `<用户名>.github.io` 并将其自定义域名设为 `c01dkit.com`，则**本项目无需任何额外配置**，会自动以「子路径」形式发布在 `c01dkit.com/IconGenerator`。⚠️ 此时**不要**在本仓库的 Pages 里再填写 `c01dkit.com`，也不要添加 `CNAME` 文件——否则会与主域名冲突。
-- 若希望本项目独占某个域名（如 `icon.example.com`），才在本仓库 **Pages → Custom domain** 填写并配置对应 DNS。
+1. 在 DNS 服务商处为子域名（如 `icon-generator.c01dkit.com`）添加一条 **CNAME 记录，指向 `<用户名>.github.io`**。
+2. 在仓库根目录放置一个 **`CNAME` 文件**，内容为该子域名（本仓库已包含）。
+3. 在仓库 **Settings → Pages → Custom domain** 确认填入该子域名，等待 DNS 校验通过后勾选 **Enforce HTTPS**。
+
+> ℹ️ 子域名（`icon-generator.c01dkit.com`）与「主域名子路径」（`c01dkit.com/IconGenerator`）是两种不同方案：前者让本项目独占一个站点根路径，需要本仓库自带 `CNAME`；后者依附于用户主页站点，则本仓库**不能**有 `CNAME`。本项目采用前者。
 
 ---
 
@@ -114,6 +117,8 @@ IconGenerator/
 ├── script.js           # 全部交互逻辑（多图层 / 变形 / 取色 / 导出 …）
 ├── fa-categories.js    # Font Awesome 官方分类数据（68 类，已汉化映射）
 ├── zhongguose.js       # 中国传统色数据（526 色）
+├── CNAME               # GitHub Pages 自定义域名（icon-generator.c01dkit.com）
+├── hero.png            # 预览图
 └── Font-Awesome-Icon-Generator-HTML/   # 原始参考项目（git 子模块）
 ```
 
@@ -135,6 +140,6 @@ IconGenerator/
 
 <div align="center">
 
-<sub>用 ❤️ 与 Font Awesome、中国色 打造</sub>
+<sub>用 ❤️ 与 [Font Awesome](https://fontawesome.com/)、[中国色](https://zhongguose.com) 打造</sub>
 
 </div>
