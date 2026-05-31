@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Font Awesome 多图层 SVG 图标生成器</title>
+    <!-- 引入 Font Awesome JS（SVG 模式，会暴露 window.___FONT_AWESOME___ 图标数据） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/js/all.js" defer></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-layer-group"></i> Font Awesome 多图层 SVG 图标生成器</h1>
+            <p class="header-sub">自由叠加多个图标，每个图层独立编辑 · 支持旋转与水平/垂直翻转</p>
+        </header>
+
+        <!-- 全局工具栏：撤销 / 重做 -->
+        <!-- <div class="toolbar">
+            <button id="undoBtn" class="tool-btn" title="撤销 (Ctrl+Z)" disabled>
+                <i class="fas fa-rotate-left"></i> 撤销
+            </button>
+            <button id="redoBtn" class="tool-btn" title="重做 (Ctrl+Y)" disabled>
+                <i class="fas fa-rotate-right"></i> 重做
+            </button>
+            <span class="toolbar-hint">支持最多 1000 步撤销 / 重做（Ctrl+Z / Ctrl+Y）</span>
+        </div> -->
+
+        <div class="main-content">
+            <!-- 左侧：图标选择区 -->
+            <div class="left-panel">
+                <div class="search-section">
+                    <div class="search-box">
+                        <input type="text" id="iconSearch" placeholder="🔍 搜索图标名称..." autocomplete="off">
+                        <div class="search-clear" id="clearSearch">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    </div>
+                    <div class="search-info">
+                        <div class="category-filter">
+                            <button class="category-btn active" data-category="all">全部</button>
+                            <button class="category-btn" data-category="solid">实心</button>
+                            <button class="category-btn" data-category="regular">空心</button>
+                            <button class="category-btn" data-category="brands">品牌</button>
+                        </div>
+                        <span id="searchCount">加载中...</span>
+                    </div>
+                    <div class="category-select-row">
+                        <label for="categorySelect"><i class="fas fa-tags"></i> 分类:</label>
+                        <select id="categorySelect">
+                            <option value="all">分类加载中…</option>
+                        </select>
+                    </div>
+                    <p class="left-hint"><i class="fas fa-circle-info"></i> 点击图标 = 应用到当前选中的图层</p>
+                </div>
+
+                <div class="icons-grid" id="iconsGrid">
+                    <!-- 图标将通过JS动态加载 -->
+                </div>
+
+                <div class="pagination-controls">
+                    <button class="page-btn prev-btn">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="page-info" id="pageInfo">第 1 页</span>
+                    <button class="page-btn next-btn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 中间：图层管理 + 图层编辑 + 画布设置 -->
+            <div class="center-panel">
+                <!-- 图层列表 -->
+                <div class="layers-section">
+                    <div class="section-title">
+                        <h3><i class="fas fa-layer-group"></i> 图层</h3>
+                        <button id="addLayerBtn" class="btn-add">
+                            <i class="fas fa-plus"></i> 添加图层
+                        </button>
+                    </div>
+                    <p class="layers-hint">列表顶部 = 画面最上层。使用 ▲▼ 调整叠放顺序。</p>
+                    <div class="layers-list" id="layersList">
+                        <!-- 图层项通过JS动态渲染 -->
+                    </div>
+                </div>
+
+                <!-- 当前图层编辑 -->
+                <div class="configuration-section" id="layerEditor">
+                    <h3><i class="fas fa-sliders-h"></i> 编辑当前图层 <span id="editorLayerName" class="editor-layer-name">—</span></h3>
+
+                    <div class="config-group">
+                        <h4><i class="fas fa-paint-brush"></i> 颜色</h4>
+                        <div class="config-row">
+                            <label for="iconColor">图标颜色:</label>
+                            <div class="color-picker">
+                                <input type="color" id="iconColor" value="#ffffff">
+                                <span id="iconColorValue">#ffffff</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="config-group">
+                        <h4><i class="fas fa-up-down-left-right"></i> 尺寸与位置</h4>
+                        <div class="config-row">
+                            <label for="iconSize">大小:</label>
+                            <input type="range" id="iconSize" min="5" max="120" value="60">
+                            <span id="iconSizeValue" class="config-row-value">60%</span>
+                        </div>
+                        <div class="config-row">
+                            <label for="horizontalOffset">水平位置:</label>
+                            <input type="range" id="horizontalOffset" min="-50" max="50" value="0">
+                            <span id="horizontalOffsetValue" class="config-row-value">0</span>
+                        </div>
+                        <div class="config-row">
+                            <label for="verticalOffset">垂直位置:</label>
+                            <input type="range" id="verticalOffset" min="-50" max="50" value="0">
+                            <span id="verticalOffsetValue" class="config-row-value">0</span>
+                        </div>
+                    </div>
+
+                    <div class="config-group">
+                        <h4><i class="fas fa-rotate"></i> 旋转与翻转</h4>
+                        <div class="config-row">
+                            <label for="rotation">旋转角度:</label>
+                            <input type="range" id="rotation" min="0" max="360" value="0">
+                            <span id="rotationValue" class="config-row-value">0°</span>
+                        </div>
+                        <div class="transform-buttons">
+                            <button class="t-btn" id="rotateLeftBtn" title="逆时针旋转 90°"><i class="fas fa-rotate-left"></i> -90°</button>
+                            <button class="t-btn" id="rotateRightBtn" title="顺时针旋转 90°"><i class="fas fa-rotate-right"></i> +90°</button>
+                            <button class="t-btn flip-btn" id="flipHBtn" title="水平翻转"><i class="fas fa-arrows-left-right"></i> 水平翻转</button>
+                            <button class="t-btn flip-btn" id="flipVBtn" title="垂直翻转"><i class="fas fa-arrows-up-down"></i> 垂直翻转</button>
+                            <button class="t-btn t-btn-reset" id="resetTransformBtn" title="重置旋转与翻转"><i class="fas fa-eraser"></i> 重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 画布设置（全局） -->
+                <div class="configuration-section">
+                    <h3><i class="fas fa-image"></i> 画布设置</h3>
+                    <div class="config-group">
+                        <div class="config-row">
+                            <label for="bgType">背景形状:</label>
+                            <select id="bgType">
+                                <option value="none">无背景</option>
+                                <option value="circle" selected>圆形</option>
+                                <option value="square">方形</option>
+                                <option value="rounded">圆角方形</option>
+                            </select>
+                        </div>
+                        <div class="config-row">
+                            <label for="bgColor">背景颜色:</label>
+                            <div class="color-picker">
+                                <input type="color" id="bgColor" value="#4361ee">
+                                <span id="bgColorValue">#4361ee</span>
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <label for="canvasSize">画布尺寸:</label>
+                            <input type="range" id="canvasSize" min="50" max="200" step="10" value="100">
+                            <span id="canvasSizeValue" class="config-row-value">100×100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：结果和代码区 -->
+            <div class="right-panel">
+                <div class="preview-section">
+                    <h3><i class="fas fa-eye"></i> 预览</h3>
+                    <div class="preview-container">
+                        <div class="preview-box" id="previewBox">
+                            <svg id="previewSvg" width="220" height="220" viewBox="0 0 100 100"
+                                xmlns="http://www.w3.org/2000/svg"></svg>
+                        </div>
+                        <div class="preview-label">实时合成预览</div>
+                    </div>
+                </div>
+
+                <div class="output-section">
+                    <div class="code-header">
+                        <h4><i class="fas fa-code"></i> SVG代码</h4>
+                        <div class="copy-buttons">
+                            <button class="copy-btn" id="copySvgBtn">
+                                <i class="far fa-copy"></i> 复制SVG
+                            </button>
+                            <button class="copy-btn" id="copyEncodedSvgBtn">
+                                <i class="fas fa-link"></i> 复制favicon链接
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="svgCode" class="code-output" readonly spellcheck="false"></textarea>
+
+                    <div class="action-buttons">
+                        <button id="downloadSvg" class="btn-secondary">
+                            <i class="fas fa-download"></i> 下载SVG
+                        </button>
+                        <button id="updateFavicon" class="btn-primary">
+                            <i class="fas fa-sync-alt"></i> 更新页面图标
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>Font Awesome 多图层 SVG 图标生成器 | 基于 Font Awesome 7.0.1 · 在 <a href="https://github.com/HaujetZhao/Font-Awesome-Icon-Generator-HTML" target="_blank" rel="noopener">HaujetZhao/Font-Awesome-Icon-Generator-HTML</a> 基础上扩展</p>
+            <p class="footer-note">提示：Ctrl+Z 撤销 / Ctrl+Y 重做；键盘左右箭头翻页；点击图标应用到当前图层；每个图层可单独旋转 / 翻转 / 改色 / 缩放 / 定位。</p>
+        </footer>
+    </div>
+
+    <!-- Toast通知 -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">代码已复制到剪贴板！</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
